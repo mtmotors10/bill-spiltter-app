@@ -1,5 +1,7 @@
 # Bill Splitter
 
+[Open the live Bill Splitter](https://bill-spiltter-app.vercel.app/)
+
 A local Next.js app that splits a bill in USD across a group. When a bill cannot be split into identical cent amounts, it shows how many people pay each amount so the shares add up to the total.
 
 ## Run locally
