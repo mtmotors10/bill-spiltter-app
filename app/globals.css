@@ -1,4 +1,4 @@
-:root {
+.screen {
   color-scheme: light;
   --background: #eff5ef;
   --surface: #fff;
@@ -12,14 +12,17 @@
 * { box-sizing: border-box; }
 
 body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.screen {
   display: grid;
   min-height: 100vh;
-  margin: 0;
   padding: 24px;
   place-items: center;
   background: var(--background);
   color: var(--ink);
-  font: 1rem/1.5 system-ui, sans-serif;
 }
 
 .card {
@@ -64,3 +67,38 @@ input {
 }
 
 .result strong { font-size: clamp(1.25rem, 5vw, 2rem); }
+
+.screen[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #101c16;
+  --surface: #182820;
+  --ink: #eef8f0;
+  --muted: #b8d0bf;
+  --line: #597565;
+  --accent: #ade8bf;
+  --result: #243d2e;
+}
+
+.card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-heading button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: .875rem;
+}
+
+.card-heading button[aria-pressed="true"] {
+  background: var(--result);
+  color: var(--accent);
+}
