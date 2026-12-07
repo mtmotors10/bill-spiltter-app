@@ -1,4 +1,5 @@
 import './globals.css';
+import Shell from './shell';
 
 export const metadata = {
   title: 'Bill Splitter',
@@ -6,5 +7,5 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><Shell>{children}</Shell></body></html>;
 }
