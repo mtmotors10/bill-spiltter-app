@@ -40,51 +40,76 @@ export default function BillSplitter() {
     }
   }
 
+  function changePeople(delta) {
+    const current = /^\d{1,4}$/.test(people) ? Number(people) : 1;
+    setPeople(String(Math.min(1000, Math.max(1, current + delta))));
+  }
+
   return (
     <>
-      <h1>Bill Splitter</h1>
-      <p className="intro">Divide a bill evenly down to the cent.</p>
-      <div className="fields">
-        <label>
-          Total bill (USD)
-          <input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} disabled={saving} />
-        </label>
-        <label>
-          Number of people
-          <input inputMode="numeric" value={people} onChange={(event) => setPeople(event.target.value)} disabled={saving} />
-        </label>
+      <div className="hero">
+        <h1>Split the bill.</h1>
+        <p>See exactly what everyone owes, down to the cent.</p>
       </div>
-      <section className="result" aria-live="polite" aria-atomic="true">
-        {result ? (
-          result.extra ? (
-            <>
-              <strong>{share(result.extra, result.base + 1)}</strong>
-              <span>{share(result.count - result.extra, result.base)}</span>
-            </>
-          ) : (
-            <>
-              <strong>{usd.format(result.base / 100)}</strong>
-              <span>per person</span>
-            </>
-          )
-        ) : (
-          <span>Enter a bill from $0 to $9,999,999.99 and a group of 1 to 1,000 people.</span>
-        )}
-      </section>
-      {ready && (
-        <div className="actions">
-          {user ? (
-            <button type="button" className="primary" disabled={!result || saving} onClick={saveSplit}>
-              {saving ? 'Saving…' : 'Save split'}
-            </button>
-          ) : client ? (
-            <Link href="/login">Sign in to save splits</Link>
-          ) : (
-            <span>{setupMessage}</span>
+      <div className="calculator">
+        <section className="bill-panel" aria-labelledby="bill-details">
+          <h2 id="bill-details">Bill details</h2>
+          <div className="fields">
+            <div className="field">
+              <label htmlFor="bill-amount">Total bill <span>USD</span></label>
+              <div className="input-frame amount-frame">
+                <span aria-hidden="true">$</span>
+                <input id="bill-amount" inputMode="decimal" value={amount}
+                  onChange={(event) => setAmount(event.target.value)} disabled={saving} />
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="people">Number of people</label>
+              <div className="input-frame stepper">
+                <button type="button" aria-label="Remove one person" onClick={() => changePeople(-1)}
+                  disabled={saving || Number(people) === 1}>−</button>
+                <input id="people" inputMode="numeric" value={people}
+                  onChange={(event) => setPeople(event.target.value)} disabled={saving} />
+                <button type="button" aria-label="Add one person" onClick={() => changePeople(1)}
+                  disabled={saving || Number(people) === 1000}>+</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="result" aria-labelledby="result-heading">
+          <div className="result-content">
+            <h2 id="result-heading">{result?.extra ? 'The split' : 'Per person'}</h2>
+            <div aria-live="polite" aria-atomic="true">
+              {result ? (
+                result.extra ? (
+                  <div className="uneven-result">
+                    <strong>{share(result.extra, result.base + 1)}</strong>
+                    <span>{share(result.count - result.extra, result.base)}</span>
+                  </div>
+                ) : (
+                  <strong className="result-amount">{usd.format(result.base / 100)}</strong>
+                )
+              ) : (
+                <p>Enter a bill from $0 to $9,999,999.99 and a group of 1 to 1,000 people.</p>
+              )}
+            </div>
+          </div>
+          {ready && (
+            <div className="result-actions">
+              {user ? (
+                <button type="button" disabled={!result || saving} onClick={saveSplit}>
+                  {saving ? 'Saving…' : 'Save split'}
+                </button>
+              ) : client ? (
+                <Link href="/login">Sign in to save <span aria-hidden="true">↗</span></Link>
+              ) : (
+                <span>{setupMessage}</span>
+              )}
+              <div role="status">{user && feedback?.userId === user.id ? feedback.text : ''}</div>
+            </div>
           )}
-        </div>
-      )}
-      <div role="status">{user && feedback?.userId === user.id ? feedback.text : ''}</div>
+        </section>
+      </div>
     </>
   );
 }

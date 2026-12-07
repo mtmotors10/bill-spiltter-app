@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { getSupabase } from './supabase';
 
@@ -11,6 +12,7 @@ export function useAccount() {
 }
 
 export default function Shell({ children }) {
+  const pathname = usePathname();
   const [account, setAccount] = useState({ ready: false, client: null, user: null });
   const [dark, setDark] = useState(false);
   const [error, setError] = useState('');
@@ -37,19 +39,26 @@ export default function Shell({ children }) {
   return (
     <AccountContext.Provider value={account}>
       <div className="screen" data-theme={dark ? 'dark' : 'light'}>
-        <main className="card">
-          <div className="app-bar">
-            <nav aria-label="Main navigation">
-              <Link href="/">Calculator</Link>
-              <Link href="/history">History</Link>
-              {account.ready && (account.user
-                ? <button type="button" onClick={signOut}>Sign out</button>
-                : <Link href="/login">Sign in</Link>)}
-            </nav>
-            <button type="button" aria-pressed={dark} onClick={() => setDark(!dark)}>
-              Dark mode
+        <header className="app-bar">
+          <Link className="wordmark" href="/">
+            <span className="brand-mark" aria-hidden="true">÷</span>
+            Bill Splitter
+          </Link>
+          <nav aria-label="Main navigation">
+            <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>Calculator</Link>
+            <Link href="/history" aria-current={pathname === '/history' ? 'page' : undefined}>History</Link>
+          </nav>
+          <div className="header-actions">
+            <button type="button" className="theme-button" aria-label="Dark mode" aria-pressed={dark}
+              onClick={() => setDark(!dark)}>
+              <span aria-hidden="true">{dark ? '☼' : '☾'}</span>
             </button>
+            {account.ready && (account.user
+              ? <button type="button" className="header-signin" onClick={signOut}>Sign out</button>
+              : <Link className="header-signin" href="/login">Sign in</Link>)}
           </div>
+        </header>
+        <main className={pathname === '/' ? 'page' : 'page secondary-page'}>
           {error && <p role="alert">{error}</p>}
           {children}
         </main>
